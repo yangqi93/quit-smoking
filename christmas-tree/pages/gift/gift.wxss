@@ -1,0 +1,139 @@
+page {
+    background: #f6f3ec;
+}
+
+.page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 40rpx 28rpx 70rpx;
+}
+
+.intro {
+    margin-bottom: 36rpx;
+}
+
+.intro-title {
+    display: block;
+    color: #12352b;
+    font-size: 40rpx;
+    font-weight: 700;
+}
+
+.intro-desc {
+    display: block;
+    margin-top: 12rpx;
+    color: #8a918c;
+    font-size: 25rpx;
+    line-height: 1.5;
+}
+
+.section-label {
+    margin: 0 4rpx 16rpx;
+    color: #12352b;
+    font-size: 28rpx;
+    font-weight: 700;
+}
+
+/* 礼物选择网格 */
+.ornament-grid {
+    display: flex;
+    margin-bottom: 36rpx;
+    flex-wrap: wrap;
+}
+
+.ornament-option {
+    box-sizing: border-box;
+    display: flex;
+    width: 156rpx;
+    margin: 0 16rpx 16rpx 0;
+    padding: 18rpx 0;
+    align-items: center;
+    flex-direction: column;
+    background: #fff;
+    border: 4rpx solid transparent;
+    border-radius: 20rpx;
+}
+
+.ornament-option:nth-child(4n) {
+    margin-right: 0;
+}
+
+.ornament-active {
+    border-color: #12352b;
+    background: #eef5ef;
+}
+
+.ornament-emoji {
+    font-size: 52rpx;
+    line-height: 1.2;
+}
+
+.ornament-label {
+    margin-top: 8rpx;
+    color: #8a918c;
+    font-size: 20rpx;
+}
+
+.ornament-active .ornament-label {
+    color: #12352b;
+    font-weight: 600;
+}
+
+/* 表单卡片 */
+.form-card {
+    box-sizing: border-box;
+    position: relative;
+    margin-bottom: 36rpx;
+    padding: 24rpx;
+    background: #fff;
+    border: 2rpx solid #ece7dc;
+    border-radius: 20rpx;
+}
+
+.message-input {
+    width: 100%;
+    min-height: 200rpx;
+    color: #1b2a24;
+    font-size: 28rpx;
+    line-height: 1.6;
+}
+
+.char-count {
+    position: absolute;
+    right: 24rpx;
+    bottom: 20rpx;
+    color: #b0b6b1;
+    font-size: 20rpx;
+}
+
+.name-card {
+    padding: 8rpx 24rpx;
+}
+
+.name-input {
+    width: 100%;
+    padding: 16rpx 0;
+    color: #1b2a24;
+    font-size: 28rpx;
+}
+
+/* 挂礼物按钮 */
+.hang-btn {
+    margin-top: 8rpx;
+    background: #e5484d;
+    color: #fff;
+    font-size: 30rpx;
+    font-weight: 600;
+    border-radius: 999rpx;
+    line-height: 88rpx;
+    height: 88rpx;
+    box-shadow: 0 8rpx 20rpx rgba(229, 72, 77, 0.25);
+}
+
+.tip {
+    display: block;
+    margin-top: 24rpx;
+    color: #a8afa9;
+    font-size: 21rpx;
+    text-align: center;
+}

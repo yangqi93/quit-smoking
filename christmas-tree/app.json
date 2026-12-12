@@ -1,0 +1,18 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/create/create",
+    "pages/tree/tree",
+    "pages/gift/gift"
+  ],
+  "window": {
+    "navigationBarTitleText": "圣诞留言树",
+    "navigationBarBackgroundColor": "#12352b",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f6f3ec",
+    "backgroundTextStyle": "dark"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

@@ -1,0 +1,92 @@
+<view class="page">
+    <!-- 顶部品牌区 -->
+    <view class="hero">
+        <view class="hero-top">
+            <text class="hero-badge">🎄 圣诞限定</text>
+            <text class="hero-sub">MERRY CHRISTMAS</text>
+        </view>
+        <text class="hero-title">让祝福，挂满你的圣诞树</text>
+        <text class="hero-desc">建一棵专属圣诞树，分享给朋友。他们挂上的礼物和留言，会在圣诞那天为你开启。</text>
+    </view>
+
+    <!-- 我的树卡片 -->
+    <view class="section-label">我的圣诞树</view>
+    <view class="my-tree-card" wx:if="{{myTree}}" bindtap="onMyTreeTap">
+        <view class="tree-preview tree-{{myTree.style}}">
+            <text class="tree-emoji">🎄</text>
+        </view>
+        <view class="my-tree-info">
+            <text class="my-tree-title">{{myTree.title}}</text>
+            <text class="my-tree-meta">分享码 {{myTree.id}} · 已挂 {{myGiftCount}} 件礼物</text>
+            <view class="countdown" wx:if="{{!revealed}}">
+                <text class="countdown-label">距离开启还有</text>
+                <text class="countdown-num">{{countdownDays}}</text>
+                <text class="countdown-unit">天</text>
+            </view>
+            <view class="revealed-tag" wx:else>
+                <text>🎁 祝福已开启</text>
+            </view>
+        </view>
+        <view class="card-arrow">›</view>
+    </view>
+    <button class="create-tree-btn" wx:else bindtap="goCreate">
+        <text class="create-icon">🌱</text>
+        <view class="create-text">
+            <text class="create-title">种下我的圣诞树</text>
+            <text class="create-sub">30 秒生成专属分享链接</text>
+        </view>
+        <text class="card-arrow">›</text>
+    </button>
+
+    <!-- 集体树 -->
+    <view class="section-label group-label">👥 集体圣诞树（群里共用一棵）</view>
+    <view class="group-card" wx:if="{{groupTree}}" bindtap="onGroupTreeTap">
+        <view class="group-icon">🎄</view>
+        <view class="my-tree-info">
+            <text class="my-tree-title">{{groupTree.title}}</text>
+            <text class="my-tree-meta">群友共挂 · {{groupGiftCount}} 件礼物 · 分享码 {{groupTree.id}}</text>
+        </view>
+        <text class="card-arrow">›</text>
+    </view>
+    <button class="group-create-btn" wx:else bindtap="goCreateGroup">
+        <text class="create-icon">👥</text>
+        <view class="create-text">
+            <text class="create-title">建一棵集体圣诞树</text>
+            <text class="create-sub">分享到群，大家往同一棵树上挂礼物</text>
+        </view>
+        <text class="card-arrow">›</text>
+    </button>
+    <button class="group-share-hint" wx:if="{{groupTree}}" open-type="share">📤 分享集体树到群，邀请群友挂礼物</button>
+
+    <!-- 玩法三步 -->
+    <view class="section-label how-label">怎么玩</view>
+    <view class="steps-card">
+        <view class="step" wx:for="{{steps}}" wx:key="n">
+            <view class="step-num">{{item.n}}</view>
+            <view class="step-body">
+                <text class="step-title">{{item.title}}</text>
+                <text class="step-desc">{{item.desc}}</text>
+            </view>
+        </view>
+    </view>
+
+    <!-- 演示入口 -->
+    <view class="demo-banner" bindtap="goDemoTree">
+        <view class="demo-icon">👀</view>
+        <view class="demo-text">
+            <text class="demo-title">先逛逛示例树</text>
+            <text class="demo-sub">看看朋友挂的祝福长什么样</text>
+        </view>
+        <text class="card-arrow">›</text>
+    </view>
+
+    <!-- 预览开关 -->
+    <view class="preview-row" bindtap="togglePreview">
+        <text class="preview-label">🎁 提前开启祝福（演示用）</text>
+        <view class="switch {{previewOn ? 'switch-on' : ''}}">
+            <view class="switch-dot"></view>
+        </view>
+    </view>
+
+    <text class="footer-note">祝福保存在云端 · 分享链接给朋友即可一起挂礼物</text>
+</view>

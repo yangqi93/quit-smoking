@@ -88,6 +88,31 @@ func createTables() error {
 			FOREIGN KEY (record_id) REFERENCES quit_records(id),
 			INDEX idx_cravings_user (user_id, record_id)
 		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		// 圣诞留言树：树表。id 即 6 位分享码，作为主键，跨设备靠它定位同一棵树。
+		`CREATE TABLE IF NOT EXISTS christmas_trees (
+			id VARCHAR(16) NOT NULL PRIMARY KEY,
+			owner_key VARCHAR(64) NOT NULL DEFAULT '',
+			owner_name VARCHAR(64) DEFAULT '神秘朋友',
+			title VARCHAR(128) DEFAULT '我的圣诞树',
+			style VARCHAR(32) DEFAULT 'classic',
+			kind VARCHAR(16) DEFAULT 'personal',
+			created_at BIGINT NOT NULL,
+			reveal_at BIGINT NOT NULL,
+			INDEX idx_christmas_trees_kind (kind),
+			INDEX idx_christmas_trees_owner (owner_key, kind)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		// 圣诞留言树：礼物表。一棵树下挂多件礼物，sender 支持群友多人署名。
+		`CREATE TABLE IF NOT EXISTS christmas_gifts (
+			id VARCHAR(64) NOT NULL PRIMARY KEY,
+			tree_id VARCHAR(16) NOT NULL,
+			type VARCHAR(32) DEFAULT 'ball-red',
+			emoji VARCHAR(16) DEFAULT '🎁',
+			color VARCHAR(16) DEFAULT '#e5484d',
+			message VARCHAR(512) DEFAULT '',
+			sender VARCHAR(64) DEFAULT '神秘朋友',
+			created_at BIGINT NOT NULL,
+			INDEX idx_christmas_gifts_tree (tree_id, created_at)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
 	}
 
 	for _, stmt := range stmts {
@@ -99,6 +124,8 @@ func createTables() error {
 			return fmt.Errorf("执行SQL失败 [%s]: %w", preview, err)
 		}
 	}
+	// 仅在首次建库时写入演示数据，便于开箱体验裂变闭环。
+	SeedChristmasData()
 	return nil
 }
 

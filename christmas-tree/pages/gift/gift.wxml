@@ -1,0 +1,35 @@
+<view class="page">
+    <view class="intro">
+        <text class="intro-title">挑件礼物，写下心里话</text>
+        <text class="intro-desc">你的祝福会挂在树上，直到圣诞那天被开启</text>
+    </view>
+
+    <!-- 选礼物 -->
+    <view class="section-label">1. 选一件挂饰</view>
+    <view class="ornament-grid">
+        <view class="ornament-option {{selected.type === item.type ? 'ornament-active' : ''}}"
+              wx:for="{{ornaments}}" wx:key="type"
+              data-type="{{item.type}}" data-emoji="{{item.emoji}}" data-color="{{item.color}}"
+              bindtap="onOrnamentTap">
+            <text class="ornament-emoji">{{item.emoji}}</text>
+            <text class="ornament-label">{{item.label}}</text>
+        </view>
+    </view>
+
+    <!-- 写留言 -->
+    <view class="section-label">2. 写下祝福</view>
+    <view class="form-card">
+        <textarea class="message-input" placeholder="想对 TA 说点什么？比如：谢谢你今年的陪伴，圣诞快乐！"
+                  maxlength="200" value="{{message}}" bindinput="onMessageInput" />
+        <view class="char-count">{{message.length}}/200</view>
+    </view>
+
+    <!-- 署名 -->
+    <view class="section-label">3. 署个名</view>
+    <view class="form-card name-card">
+        <input class="name-input" placeholder="你的昵称（选填）" maxlength="12" value="{{sender}}" bindinput="onSenderInput" />
+    </view>
+
+    <button class="hang-btn" bindtap="onHang" loading="{{hanging}}">🎄 挂到树上</button>
+    <text class="tip">祝福将被封存，12月25日自动开启</text>
+</view>

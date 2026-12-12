@@ -16,6 +16,19 @@ func SetupRouter(cfg *config.Config) *gin.Engine {
 	// 公开路由（无需鉴权）
 	r.POST("/api/auth/login", handlers.LoginOrRegister(cfg))
 
+	// 圣诞留言树公开接口（无需登录，靠分享码定位树，方便朋友点链接直接挂礼物）
+	christmas := r.Group("/api/christmas")
+	{
+		christmas.POST("/trees", handlers.CreateTree)
+		christmas.GET("/trees", handlers.ListTrees)
+		christmas.GET("/trees/:id", handlers.GetTree)
+		christmas.PUT("/trees/:id", handlers.UpdateTree)
+		christmas.GET("/trees/:id/gifts", handlers.ListGifts)
+		christmas.POST("/trees/:id/gifts", handlers.CreateGift)
+		christmas.GET("/trees/:id/gifts/count", handlers.CountGifts)
+		christmas.DELETE("/gifts/:id", handlers.RemoveGift)
+	}
+
 	// 需要鉴权的路由
 	api := r.Group("/api")
 	api.Use(middleware.AuthMiddleware(cfg.JWTSecret))

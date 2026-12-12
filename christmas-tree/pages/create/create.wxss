@@ -1,0 +1,191 @@
+page {
+    background: #f6f3ec;
+}
+
+.page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 40rpx 28rpx 60rpx;
+}
+
+.intro {
+    margin-bottom: 28rpx;
+}
+
+.intro-title {
+    display: block;
+    color: #12352b;
+    font-size: 40rpx;
+    font-weight: 700;
+}
+
+.intro-desc {
+    display: block;
+    margin-top: 12rpx;
+    color: #8a918c;
+    font-size: 25rpx;
+    line-height: 1.5;
+}
+
+/* 树的实时预览舞台 */
+.tree-stage {
+    box-sizing: border-box;
+    position: relative;
+    height: 380rpx;
+    margin-bottom: 32rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    background: linear-gradient(170deg, #12352b 0%, #1d4c3b 100%);
+    border-radius: 28rpx;
+    overflow: hidden;
+}
+
+.tree-stage.stage-snow {
+    background: linear-gradient(170deg, #1b3a4b 0%, #2d5a6e 100%);
+}
+
+.tree-stage.stage-gold {
+    background: linear-gradient(170deg, #3a2f1b 0%, #5c471f 100%);
+}
+
+.stars {
+    position: absolute;
+    inset: 0;
+}
+
+.sparkle {
+    position: absolute;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.s1 {
+    top: 50rpx;
+    left: 60rpx;
+    font-size: 32rpx;
+}
+
+.s2 {
+    top: 110rpx;
+    right: 72rpx;
+    font-size: 40rpx;
+}
+
+.s3 {
+    bottom: 90rpx;
+    left: 90rpx;
+    font-size: 26rpx;
+}
+
+.topper {
+    font-size: 44rpx;
+    margin-bottom: -10rpx;
+    z-index: 2;
+}
+
+.big-tree {
+    font-size: 200rpx;
+    line-height: 1.1;
+}
+
+.stage-name {
+    margin-top: 8rpx;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 26rpx;
+    font-weight: 600;
+    z-index: 2;
+}
+
+/* 表单 */
+.form-card {
+    padding: 8rpx 28rpx;
+    background: #fff;
+    border: 2rpx solid #ece7dc;
+    border-radius: 24rpx;
+}
+
+.field {
+    padding: 24rpx 0;
+    border-bottom: 2rpx solid #f3efe7;
+}
+
+.field:last-child {
+    border-bottom: none;
+}
+
+.field-label {
+    display: block;
+    margin-bottom: 16rpx;
+    color: #5d6b63;
+    font-size: 24rpx;
+    font-weight: 600;
+}
+
+.field-input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 20rpx 24rpx;
+    background: #f8f6f1;
+    border-radius: 16rpx;
+    color: #1b2a24;
+    font-size: 28rpx;
+}
+
+.style-options {
+    display: flex;
+}
+
+.style-option {
+    box-sizing: border-box;
+    display: flex;
+    width: 180rpx;
+    margin-right: 16rpx;
+    padding: 18rpx 0;
+    align-items: center;
+    flex-direction: column;
+    background: #f8f6f1;
+    border: 4rpx solid transparent;
+    border-radius: 18rpx;
+}
+
+.style-active {
+    border-color: #12352b;
+    background: #eef5ef;
+}
+
+.style-emoji {
+    font-size: 48rpx;
+}
+
+.style-name {
+    margin-top: 8rpx;
+    color: #5d6b63;
+    font-size: 22rpx;
+}
+
+.style-active .style-name {
+    color: #12352b;
+    font-weight: 700;
+}
+
+/* 种树按钮 */
+.plant-btn {
+    margin-top: 36rpx;
+    background: #12352b;
+    color: #fff;
+    font-size: 30rpx;
+    font-weight: 600;
+    border-radius: 999rpx;
+    line-height: 88rpx;
+    height: 88rpx;
+}
+
+.tip {
+    display: block;
+    margin-top: 24rpx;
+    color: #a8afa9;
+    font-size: 21rpx;
+    text-align: center;
+    line-height: 1.5;
+}
