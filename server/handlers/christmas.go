@@ -126,16 +126,26 @@ func CreateTree(c *gin.Context) {
 }
 
 // ListTrees GET /api/christmas/trees
-//   - ?kind=group    → 只列集体树（全局共享，任何人可见）
-//   - ?ownerKey=xxx  → 该设备的个人树 + 所有集体树（首页用，避免看到别人的个人树）
-//   - 都不传         → 全部（调试用）
+//   - ?scope=mygroups&ownerKey=xxx → 与该设备相关的集体树：我创建的 ∪ 我挂过礼物的
+//   - ?kind=group                 → 全部集体树（全局共享，任何人都可见）
+//   - ?ownerKey=xxx               → 该设备的个人树 + 全部集体树
+//   - 都不传                       → 全部（调试用）
 func ListTrees(c *gin.Context) {
+	scope := c.Query("scope")
 	kind := c.Query("kind")
 	ownerKey := c.Query("ownerKey")
 	query := `SELECT id, owner_key, owner_name, title, style, kind, created_at, reveal_at FROM christmas_trees`
 	var rows *sql.Rows
 	var err error
 	switch {
+	case scope == "mygroups" && ownerKey != "":
+		// 集体树是全局共享的，但首页只展示「我相关的」：我建的 + 我给别的群挂过礼物的。
+		rows, err = models.DB.Query(
+			`SELECT DISTINCT t.id, t.owner_key, t.owner_name, t.title, t.style, t.kind, t.created_at, t.reveal_at
+			 FROM christmas_trees t
+			 LEFT JOIN christmas_gifts g ON g.tree_id = t.id
+			 WHERE t.kind = 'group' AND (t.owner_key = ? OR g.giver_key = ?)
+			 ORDER BY t.created_at DESC LIMIT 200`, ownerKey, ownerKey)
 	case kind == "group":
 		rows, err = models.DB.Query(query + ` WHERE kind = 'group' ORDER BY created_at DESC LIMIT 200`)
 	case ownerKey != "":
@@ -242,7 +252,7 @@ func UpdateTree(c *gin.Context) {
 func ListGifts(c *gin.Context) {
 	id := c.Param("id")
 	rows, err := models.DB.Query(
-		`SELECT id, tree_id, type, emoji, color, message, sender, created_at
+		`SELECT id, tree_id, type, emoji, color, message, sender, giver_key, created_at
 		 FROM christmas_gifts WHERE tree_id = ? ORDER BY created_at ASC LIMIT 500`, id,
 	)
 	if err != nil {
@@ -254,7 +264,7 @@ func ListGifts(c *gin.Context) {
 	list := make([]models.ChristmasGift, 0)
 	for rows.Next() {
 		var g models.ChristmasGift
-		if err = rows.Scan(&g.ID, &g.TreeID, &g.Type, &g.Emoji, &g.Color, &g.Message, &g.Sender, &g.CreatedAt); err == nil {
+		if err = rows.Scan(&g.ID, &g.TreeID, &g.Type, &g.Emoji, &g.Color, &g.Message, &g.Sender, &g.GiverKey, &g.CreatedAt); err == nil {
 			list = append(list, g)
 		}
 	}
@@ -272,12 +282,13 @@ func CreateGift(c *gin.Context) {
 	}
 
 	var req struct {
-		ID      string `json:"id"`
-		Type    string `json:"type"`
-		Emoji   string `json:"emoji"`
-		Color   string `json:"color"`
-		Message string `json:"message"`
-		Sender  string `json:"sender"`
+		ID       string `json:"id"`
+		Type     string `json:"type"`
+		Emoji    string `json:"emoji"`
+		Color    string `json:"color"`
+		Message  string `json:"message"`
+		Sender   string `json:"sender"`
+		GiverKey string `json:"giverKey"`
 	}
 	if err := c.ShouldBindJSON(&req); err != nil {
 		apiErr(c, http.StatusBadRequest, "BAD_REQUEST", "参数错误")
@@ -302,12 +313,12 @@ func CreateGift(c *gin.Context) {
 
 	gift := models.ChristmasGift{
 		ID: id, TreeID: treeID, Type: req.Type, Emoji: req.Emoji, Color: req.Color,
-		Message: req.Message, Sender: req.Sender, CreatedAt: time.Now().UnixMilli(),
+		Message: req.Message, Sender: req.Sender, GiverKey: req.GiverKey, CreatedAt: time.Now().UnixMilli(),
 	}
 	_, err := models.DB.Exec(
-		`INSERT INTO christmas_gifts (id, tree_id, type, emoji, color, message, sender, created_at)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-		gift.ID, gift.TreeID, gift.Type, gift.Emoji, gift.Color, gift.Message, gift.Sender, gift.CreatedAt,
+		`INSERT INTO christmas_gifts (id, tree_id, type, emoji, color, message, sender, giver_key, created_at)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		gift.ID, gift.TreeID, gift.Type, gift.Emoji, gift.Color, gift.Message, gift.Sender, gift.GiverKey, gift.CreatedAt,
 	)
 	if err != nil {
 		apiErr(c, http.StatusInternalServerError, "DB_ERROR", "挂礼物失败")
@@ -321,8 +332,8 @@ func RemoveGift(c *gin.Context) {
 	id := c.Param("id")
 	var g models.ChristmasGift
 	err := models.DB.QueryRow(
-		`SELECT id, tree_id, type, emoji, color, message, sender, created_at FROM christmas_gifts WHERE id = ?`, id,
-	).Scan(&g.ID, &g.TreeID, &g.Type, &g.Emoji, &g.Color, &g.Message, &g.Sender, &g.CreatedAt)
+		`SELECT id, tree_id, type, emoji, color, message, sender, giver_key, created_at FROM christmas_gifts WHERE id = ?`, id,
+	).Scan(&g.ID, &g.TreeID, &g.Type, &g.Emoji, &g.Color, &g.Message, &g.Sender, &g.GiverKey, &g.CreatedAt)
 	if err != nil {
 		apiErr(c, http.StatusNotFound, "NOT_FOUND_OR_FORBIDDEN", "未找到该礼物")
 		return

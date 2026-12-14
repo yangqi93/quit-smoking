@@ -102,6 +102,7 @@ func createTables() error {
 			INDEX idx_christmas_trees_owner (owner_key, kind)
 		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
 		// 圣诞留言树：礼物表。一棵树下挂多件礼物，sender 支持群友多人署名。
+		// giver_key 记录挂礼物人的设备标识，用于聚合「我参与过的集体树」。
 		`CREATE TABLE IF NOT EXISTS christmas_gifts (
 			id VARCHAR(64) NOT NULL PRIMARY KEY,
 			tree_id VARCHAR(16) NOT NULL,
@@ -110,8 +111,10 @@ func createTables() error {
 			color VARCHAR(16) DEFAULT '#e5484d',
 			message VARCHAR(512) DEFAULT '',
 			sender VARCHAR(64) DEFAULT '神秘朋友',
+			giver_key VARCHAR(64) NOT NULL DEFAULT '',
 			created_at BIGINT NOT NULL,
-			INDEX idx_christmas_gifts_tree (tree_id, created_at)
+			INDEX idx_christmas_gifts_tree (tree_id, created_at),
+			INDEX idx_christmas_gifts_giver (giver_key, tree_id)
 		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
 	}
 
@@ -124,8 +127,44 @@ func createTables() error {
 			return fmt.Errorf("执行SQL失败 [%s]: %w", preview, err)
 		}
 	}
+	// 幂等迁移：已存在的旧礼物表没有 giver_key / 对应索引，这里按需补齐。
+	if err := migrateChristmasGifts(); err != nil {
+		return fmt.Errorf("圣诞礼物表迁移失败: %w", err)
+	}
 	// 仅在首次建库时写入演示数据，便于开箱体验裂变闭环。
 	SeedChristmasData()
+	return nil
+}
+
+// migrateChristmasGifts 为历史遗留的 christmas_gifts 表补齐 giver_key 列与索引。
+// 用 information_schema 判断，重复执行安全（MySQL 早期版本不支持 ADD COLUMN IF NOT EXISTS）。
+func migrateChristmasGifts() error {
+	var colCount int
+	err := DB.QueryRow(
+		`SELECT COUNT(*) FROM information_schema.COLUMNS
+		 WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'christmas_gifts' AND COLUMN_NAME = 'giver_key'`,
+	).Scan(&colCount)
+	if err != nil {
+		return fmt.Errorf("检查 giver_key 列失败: %w", err)
+	}
+	if colCount == 0 {
+		if _, err = DB.Exec(`ALTER TABLE christmas_gifts ADD COLUMN giver_key VARCHAR(64) NOT NULL DEFAULT ''`); err != nil {
+			return fmt.Errorf("添加 giver_key 列失败: %w", err)
+		}
+	}
+	var idxCount int
+	err = DB.QueryRow(
+		`SELECT COUNT(*) FROM information_schema.STATISTICS
+		 WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'christmas_gifts' AND INDEX_NAME = 'idx_christmas_gifts_giver'`,
+	).Scan(&idxCount)
+	if err != nil {
+		return fmt.Errorf("检查 giver_key 索引失败: %w", err)
+	}
+	if idxCount == 0 {
+		if _, err = DB.Exec(`CREATE INDEX idx_christmas_gifts_giver ON christmas_gifts (giver_key, tree_id)`); err != nil {
+			return fmt.Errorf("添加 giver_key 索引失败: %w", err)
+		}
+	}
 	return nil
 }
 

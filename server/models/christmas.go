@@ -19,6 +19,7 @@ type ChristmasTree struct {
 }
 
 // ChristmasGift 挂在树上的礼物留言
+// GiverKey 记录挂礼物人的设备标识，用于聚合「我参与过的集体树」（我挂过礼物的那些树）。
 type ChristmasGift struct {
 	ID        string `json:"id"`
 	TreeID    string `json:"treeId"`
@@ -27,6 +28,7 @@ type ChristmasGift struct {
 	Color     string `json:"color"`
 	Message   string `json:"message"`
 	Sender    string `json:"sender"`
+	GiverKey  string `json:"giverKey,omitempty"`
 	CreatedAt int64  `json:"createdAt"`
 }
 

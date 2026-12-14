@@ -3,9 +3,11 @@
 
 var CONFIG = {
     // 后端 API 根地址（不含末尾斜杠）。
-    // 正式发布前：在微信公众平台 → 开发管理 → 开发设置 → server.request合法域名 中加入该域名（需 https 且备案）。
-    // 开发调试：可在微信开发者工具勾选「不校验合法域名」跳过此限制。
-    API_BASE_URL: 'https://api.yangqi.space/api/christmas',
+    // 注意：服务器上 api.yangqi.space 用「路径前缀」反代，quit-smoking 后端挂在 /quit-smoking/ 前缀下，
+    //       所以正确地址是 https://api.yangqi.space/quit-smoking/api/christmas（不是根路径）。
+    // 正式发布前：在微信公众平台 → 开发管理 → 开发设置 → server.request合法域名 中加入 https://api.yangqi.space（需 https 且备案）。
+    // 开发调试：工程已设 urlCheck:false，不校验合法域名。
+    API_BASE_URL: 'https://api.yangqi.space/quit-smoking/api/christmas',
 
     // 请求超时（毫秒）。
     TIMEOUT: 8000,

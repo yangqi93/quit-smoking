@@ -1,10 +1,10 @@
 {
-  "description": "WorkBuddy 原生微信小程序基础模板",
+  "description": "圣诞留言树小程序：个人树 + 集体树，朋友挂祝福，圣诞开启",
   "packOptions": {
     "ignore": [
       {
-        "type": "folder",
-        "value": ".workbuddy"
+        "value": ".workbuddy",
+        "type": "folder"
       }
     ],
     "include": []
@@ -14,10 +14,31 @@
     "es6": true,
     "minified": true,
     "postcss": true,
-    "urlCheck": true
+    "urlCheck": false,
+    "enhance": true,
+    "minifyWXML": true,
+    "minifyWXSS": true,
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "swc": false,
+    "disableSWC": true,
+    "compileWorklet": false,
+    "uglifyFileName": false,
+    "uploadWithSourceMap": true,
+    "packNpmManually": false,
+    "packNpmRelationList": [],
+    "useCompilerPlugins": false,
+    "condition": false,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
   },
   "compileType": "miniprogram",
-  "appid": "touristappid",
-  "projectname": "workbuddy-native-basic",
-  "miniprogramRoot": "./"
+  "appid": "wx483e17a486b160ac",
+  "projectname": "圣诞留言树",
+  "miniprogramRoot": "./",
+  "simulatorPluginLibVersion": {},
+  "editorSetting": {}
 }

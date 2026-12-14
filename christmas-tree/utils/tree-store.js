@@ -129,6 +129,27 @@ var local = {
         }
         return { data: result, error: null };
     },
+    // 与远程 scope=mygroups 对齐：我创建的集体树 ∪ 我挂过礼物的集体树。
+    listMyGroupTrees: function () {
+        var trees = readList(TREE_KEY);
+        var gifts = readList(GIFT_KEY);
+        var ownerKey = getOwnerKey();
+        var joined = {};
+        var i;
+        for (i = 0; i < gifts.length; i++) {
+            if (gifts[i].giverKey && gifts[i].giverKey === ownerKey) {
+                joined[gifts[i].treeId] = true;
+            }
+        }
+        var result = [];
+        for (i = 0; i < trees.length; i++) {
+            var t = trees[i];
+            if (t.kind === 'group' && (t.ownerKey === ownerKey || joined[t.id])) {
+                result.push(t);
+            }
+        }
+        return { data: result, error: null };
+    },
     getTree: function (id) {
         var list = readList(TREE_KEY);
         for (var i = 0; i < list.length; i++) {
@@ -210,6 +231,7 @@ var local = {
             color: fields.color || '#e5484d',
             message: fields.message || '',
             sender: fields.sender || '神秘朋友',
+            giverKey: fields.giverKey || getOwnerKey(),
             createdAt: Date.now(),
         };
         list.push(gift);
@@ -250,6 +272,10 @@ var local = {
 var store = {
     ORNAMENTS: ORNAMENTS,
 
+    getOwnerKey: function () {
+        return getOwnerKey();
+    },
+
     newShareCode: function () {
         var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
         var code = '';
@@ -275,6 +301,18 @@ var store = {
             .catch(function (err) {
                 if (shouldFallback(err)) {
                     return Promise.resolve(local.listGroupTrees());
+                }
+                return Promise.reject(err);
+            });
+    },
+
+    // 我相关的集体树：我创建的 + 我挂过礼物的（跨设备、跨群，去重）。
+    listMyGroupTrees: function () {
+        var ownerKey = getOwnerKey();
+        return request('/trees?scope=mygroups&ownerKey=' + encodeURIComponent(ownerKey), 'GET')
+            .catch(function (err) {
+                if (shouldFallback(err)) {
+                    return Promise.resolve(local.listMyGroupTrees());
                 }
                 return Promise.reject(err);
             });
@@ -344,6 +382,7 @@ var store = {
             color: fields.color || '#e5484d',
             message: fields.message || '',
             sender: fields.sender || '神秘朋友',
+            giverKey: fields.giverKey || getOwnerKey(),
         };
         return request('/trees/' + encodeURIComponent(fields.treeId) + '/gifts', 'POST', payload)
             .catch(function (err) {

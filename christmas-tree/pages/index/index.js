@@ -4,8 +4,7 @@ Page({
     data: {
         myTree: null,
         myGiftCount: 0,
-        groupTree: null,
-        groupGiftCount: 0,
+        groupTrees: [],
         previewOn: false,
         revealed: false,
         countdownDays: 0,
@@ -22,20 +21,19 @@ Page({
 
     refresh: function () {
         var that = this;
+        var ownerKey = store.getOwnerKey();
+        var previewOn = store.isPreviewReveal();
+
+        // 个人树：只取本机创建的第一棵作为「我的树」入口。
         store.listTrees().then(function (res) {
             var trees = res.data || [];
             var personal = [];
-            var groups = [];
             for (var i = 0; i < trees.length; i++) {
-                if (trees[i].kind === 'group') {
-                    groups.push(trees[i]);
-                } else {
+                if (trees[i].kind !== 'group') {
                     personal.push(trees[i]);
                 }
             }
             var myTree = personal.length > 0 ? personal[0] : null;
-            var groupTree = groups.length > 0 ? groups[0] : null;
-            var previewOn = store.isPreviewReveal();
             var revealed = myTree ? store.isRevealed(myTree) : false;
             var countdownDays = 0;
             if (myTree && myTree.revealAt) {
@@ -43,7 +41,6 @@ Page({
             }
             that.setData({
                 myTree: myTree,
-                groupTree: groupTree,
                 previewOn: previewOn,
                 revealed: revealed,
                 countdownDays: countdownDays,
@@ -55,13 +52,44 @@ Page({
             } else {
                 that.setData({ myGiftCount: 0 });
             }
-            if (groupTree) {
-                store.countGifts(groupTree.id).then(function (c) {
-                    that.setData({ groupGiftCount: c.data || 0 });
-                });
-            } else {
-                that.setData({ groupGiftCount: 0 });
+        });
+
+        // 集体树：我创建的 + 我挂过礼物的，可能有多棵。
+        store.listMyGroupTrees().then(function (res) {
+            var list = res.data || [];
+            var pending = list.length;
+            if (pending === 0) {
+                that.setData({ groupTrees: [] });
+                return;
             }
+            var done = false;
+            var finish = function () {
+                if (done) {
+                    return;
+                }
+                for (var k = 0; k < list.length; k++) {
+                    list[k].isMine = list[k].ownerKey === ownerKey;
+                    list[k].roleText = list[k].isMine ? '我创建的' : '我参与挂过';
+                }
+                that.setData({ groupTrees: list });
+                done = true;
+            };
+            for (var i = 0; i < list.length; i++) {
+                (function (tree) {
+                    store.countGifts(tree.id).then(function (c) {
+                        tree.giftCount = c.data || 0;
+                    }).catch(function () {
+                        tree.giftCount = 0;
+                    }).then(function () {
+                        pending--;
+                        if (pending === 0) {
+                            finish();
+                        }
+                    });
+                })(list[i]);
+            }
+        }).catch(function () {
+            that.setData({ groupTrees: [] });
         });
     },
 
@@ -87,18 +115,15 @@ Page({
         }
     },
 
-    goGroupTree: function () {
-        if (this.data.groupTree) {
-            wx.navigateTo({ url: '/pages/tree/tree?id=' + this.data.groupTree.id });
-        }
-    },
-
     onMyTreeTap: function () {
         this.goMyTree();
     },
 
-    onGroupTreeTap: function () {
-        this.goGroupTree();
+    onGroupTreeTap: function (e) {
+        var id = e.currentTarget.dataset.id;
+        if (id) {
+            wx.navigateTo({ url: '/pages/tree/tree?id=' + id });
+        }
     },
 
     togglePreview: function () {
@@ -109,13 +134,28 @@ Page({
         wx.showToast({ title: next ? '已开启预览' : '已恢复封存', icon: 'none' });
     },
 
-    onShareAppMessage: function () {
-        // 首页分享优先进集体树：这是「分享到群、大家一起挂」的入口。
-        var group = this.data.groupTree;
-        if (group) {
+    onShareAppMessage: function (res) {
+        // 点某棵树的分享按钮时，从 res.target.dataset 取到对应 id。
+        var shareId = '';
+        if (res && res.from === 'button' && res.target && res.target.dataset) {
+            shareId = res.target.dataset.id || '';
+        }
+        var groups = this.data.groupTrees || [];
+        var target = null;
+        var i;
+        for (i = 0; i < groups.length; i++) {
+            if (groups[i].id === shareId) {
+                target = groups[i];
+                break;
+            }
+        }
+        if (!target && groups.length > 0) {
+            target = groups[0];
+        }
+        if (target) {
             return {
-                title: '来给咱们群的圣诞树挂件礼物吧 🎄 圣诞一起开启',
-                path: '/pages/tree/tree?id=' + group.id,
+                title: '来给「' + target.title + '」挂件礼物吧 🎄 圣诞一起开启',
+                path: '/pages/tree/tree?id=' + target.id,
             };
         }
         var tree = this.data.myTree;
